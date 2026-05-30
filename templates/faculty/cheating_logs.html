@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">Cheating Activity Logs</h2>
+
+{% if attempts %}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Exam</th>
+            <th>Student</th>
+            <th>Violation Type</th>
+            <th>Time</th>
+            <th>Details</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for attempt in attempts %}
+        {% for log in attempt.cheating_logs.all %}
+        <tr>
+            <td>{{ attempt.exam.title }}</td>
+            <td>{{ attempt.student.username }}</td>
+            <td>{{ log.violation_type }}</td>
+            <td>{{ log.timestamp }}</td>
+            <td>{{ log.details }}</td>
+        </tr>
+        {% endfor %}
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No cheating activity recorded yet.</p>
+{% endif %}
+{% endblock %}

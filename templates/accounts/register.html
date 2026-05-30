@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}{% if role == 'student' %}Student{% else %}Faculty{% endif %} Registration{% endblock %}
+
+{% block content %}
+<div class="container-fluid min-vh-100 d-flex align-items-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-6">
+                <!-- Header Section -->
+                <div class="text-center mb-5">
+                    <div class="avatar mx-auto mb-3">
+                        <i class="fas fa-user-graduate fa-3x text-white"></i>
+                    </div>
+                    <h1 class="display-5 fw-bold text-white mb-2">
+                        {% if role == 'student' %}Student{% else %}Faculty{% endif %} Registration
+                    </h1>
+                    <p class="lead text-white-50 mb-0">Create your account to access the examination platform</p>
+                </div>
+
+                <!-- Registration Card -->
+                <div class="card shadow-lg border-0 overflow-hidden">
+                    <div class="card-header bg-gradient-primary text-white py-4">
+                        <h4 class="mb-0 fw-bold">
+                            {% if role == 'student' %}<i class="fas fa-user-graduate me-2"></i>{% else %}<i class="fas fa-chalkboard-teacher me-2"></i>{% endif %}
+                            {% if role == 'student' %}Student{% else %}Faculty{% endif %} Account
+                        </h4>
+                    </div>
+                    <div class="card-body p-5">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            {{ form|crispy }}
+                            
+                            <!-- Role Info Box -->
+                            <div class="alert alert-info border-0">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Account Type:</strong> {% if role == 'student' %}Student{% else %}Faculty{% endif %}
+                                <br><small>Your role determines dashboard access and exam permissions.</small>
+                            </div>
+
+                            <!-- Submit Section -->
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg py-3 fw-bold shadow-sm">
+                                    <i class="fas fa-user-plus me-2"></i>Create My Account
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Divider -->
+                        <div class="divider my-4 d-flex align-items-center">
+                            <hr class="flex-grow-1">
+                            <span class="px-3 text-muted small fw-bold">or</span>
+                            <hr class="flex-grow-1">
+                        </div>
+
+                        <!-- Login Link -->
+                        <div class="text-center">
+                            <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg w-100 py-3">
+                                <i class="fas fa-sign-in-alt me-2"></i>Already have account? Login
+                            </a>
+                        </div>
+
+                        <!-- Role Switch -->
+                        <div class="text-center mt-4 pt-3 border-top">
+                            <p class="text-muted mb-2 small">Register as different role?</p>
+                            {% if role == 'student' %}
+                                <a href="{% url 'faculty_register' %}" class="btn btn-outline-info btn-sm">
+                                    <i class="fas fa-chalkboard-teacher me-1"></i>Faculty Registration
+                                </a>
+                            {% else %}
+                                <a href="{% url 'student_register' %}" class="btn btn-outline-success btn-sm">
+                                    <i class="fas fa-user-graduate me-1"></i>Student Registration
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-light text-center py-4">
+                        <small class="text-muted">
+                            By registering, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.divider {
+    position: relative;
+}
+.card {
+    border-radius: 20px !important;
+}
+.btn-primary {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    border: none;
+    transition: all 0.3s ease;
+}
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+.fas {
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+}
+</style>
+{% endblock %}

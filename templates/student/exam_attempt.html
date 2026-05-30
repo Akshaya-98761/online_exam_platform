@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ exam.title }} - Exam{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/anti_cheat.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<form id="exam-form" method="POST">
+    {% csrf_token %}
+
+    <!-- Required for anti_cheat.js -->
+    <input type="hidden" id="attempt-id" value="{{ attempt.id }}">
+    <input type="hidden" id="exam-duration" value="{{ exam.duration_minutes }}">
+
+    <div class="exam-container p-4">
+        <div class="row">
+
+            <!-- LEFT PANEL -->
+            <div class="col-md-3">
+                <div class="card text-center bg-danger text-white mb-3">
+                    <div class="card-body">
+                        <div id="exam-timer" class="h2 mb-0">Loading...</div>
+                        <small>Time Remaining</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div class="col-md-9">
+
+                {% for question in questions %}
+                <div class="question-card card mb-4 p-4">
+
+                    <h5 class="card-title">
+                        {{ forloop.counter }}. {{ question.question_text }}
+                    </h5>
+
+                    <!-- OPTION A -->
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="answer_{{ question.id }}"
+                               value="A"
+                               data-question-id="{{ question.id }}">
+                        <label class="form-check-label">
+                            A) {{ question.option_a }}
+                        </label>
+                    </div>
+
+                    <!-- OPTION B -->
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="answer_{{ question.id }}"
+                               value="B"
+                               data-question-id="{{ question.id }}">
+                        <label class="form-check-label">
+                            B) {{ question.option_b }}
+                        </label>
+                    </div>
+
+                    <!-- OPTION C -->
+                    {% if question.option_c %}
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="answer_{{ question.id }}"
+                               value="C"
+                               data-question-id="{{ question.id }}">
+                        <label class="form-check-label">
+                            C) {{ question.option_c }}
+                        </label>
+                    </div>
+                    {% endif %}
+
+                    <!-- OPTION D -->
+                    {% if question.option_d %}
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="answer_{{ question.id }}"
+                               value="D"
+                               data-question-id="{{ question.id }}">
+                        <label class="form-check-label">
+                            D) {{ question.option_d }}
+                        </label>
+                    </div>
+                    {% endif %}
+
+                </div>
+                {% endfor %}
+
+                <div class="text-center">
+                    <button type="button"
+                            id="submit-exam"
+                            class="btn btn-success btn-lg">
+                        Submit Exam
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+/* ===============================
+   AUTO-SAVE ANSWERS
+   =============================== */
+document.addEventListener('DOMContentLoaded', function () {
+
+    document.querySelectorAll('input.form-check-input').forEach(input => {
+        input.addEventListener('change', function () {
+
+            const attemptId = {{ attempt.id }};
+            const questionId = this.dataset.questionId;
+            const answer = this.value;
+
+            console.log('Saving answer:', attemptId, questionId, answer);
+
+            const formData = new FormData();
+            formData.append('answer', answer);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+            const saveUrl =
+                '{% url "exams:save_answer" 0 0 %}'
+                .replace('/0/0/', '/' + attemptId + '/' + questionId + '/');
+
+            fetch(saveUrl, {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => console.log('Saved:', data))
+            .catch(err => console.error('Save error:', err));
+        });
+    });
+
+});
+
+/* ===============================
+   MANUAL SUBMIT
+   =============================== */
+document.getElementById('submit-exam').addEventListener('click', function () {
+
+    if (!confirm('Are you sure you want to submit the exam?')) return;
+
+    if (window.markManualSubmitting) {
+        window.markManualSubmitting();
+    }
+
+    const attemptId = {{ attempt.id }};
+    const submitUrl =
+        '{% url "exams:submit_exam" 0 %}'
+        .replace('/0/', '/' + attemptId + '/');
+
+    const formData = new FormData();
+    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+    fetch(submitUrl, {
+        method: 'POST',
+        body: formData
+    }).then(() => {
+        window.location.href =
+            '{% url "exams:student_result" 0 %}'
+            .replace('/0/', '/' + attemptId + '/');
+    });
+});
+</script>
+{% endblock %}

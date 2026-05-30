@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Student Dashboard</h2>
+    <a href="{% url 'profile' %}" class="btn btn-outline-primary">Profile</a>
+</div>
+
+{% if message %}
+<div class="alert alert-info">
+    {{ message }}
+</div>
+{% endif %}
+
+{% if exams %}
+<div class="row">
+    {% for exam in exams %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ exam.title }}</h5>
+                <p class="card-text">{{ exam.description|truncatewords:15 }}</p>
+                <ul class="list-unstyled">
+                    <li><strong>Duration:</strong> {{ exam.duration_minutes }} min</li>
+                    <li><strong>Total Marks:</strong> {{ exam.total_marks }}</li>
+                    <li><strong>Passing:</strong> {{ exam.passing_marks }}</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'exams:start_exam' exam.id %}" class="btn btn-success w-100">
+                    Start Exam
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <h3>No exams available right now</h3>
+    <p class="text-muted">Check back later for new exams</p>
+</div>
+{% endif %}
+
+{% endblock %}
